@@ -1,0 +1,48 @@
+pipeline { 
+    agent any
+
+    environment {
+        NODE_ENV = 'test'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'git@github.com:AlanDiasdaSilva/ProjetoCypressPessoal.git'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                script {
+                    bat 'npm install'
+                }
+            }
+        }
+
+        stage('Run Cypress Tests') {
+            steps {
+                script {
+                    bat 'npx cypress run'
+                }
+            }
+        }
+
+        stage('Publish Report') {
+            steps {
+                script {
+                    // Gerar relatório no formato JUnit
+                    bat 'npx cypress run --reporter junit --reporter-options "mochaFile=results/test-results.xml,toConsole=true"'
+                }
+                // Publica os relatórios de testes no Jenkins
+                junit 'results/test-results.xml'
+            }
+        }
+    }
+
+    post {
+        always {
+           echo 'Pipeline finalizado.'
+        }
+    }
+}
